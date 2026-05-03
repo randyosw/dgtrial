@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DG Audit Trial System</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --light: #ecf0f1;
+            --success: #27ae60;
+            --pending: #95a5a6;
+            --border-color: #bdc3c7;
+            --text-dim: #7f8c8d;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background-color: #f4f7f6;
+            color: var(--primary);
+            line-height: 1.6;
+        }
+
+        /* --- Header & Navigation --- */
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        .logo {
+            cursor: pointer;
+            user-select: none;
+            transition: opacity 0.2s;
+        }
+
+        .logo:hover { opacity: 0.8; }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+            margin: 0;
+            padding: 0;
+        }
+
+        nav ul li {
+            cursor: pointer;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        nav ul li:hover { color: var(--accent); }
+
+        /* --- Main Layout --- */
+        main {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            display: none;
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            animation: fadeIn 0.4s ease;
+        }
+
+        .active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Dashboard Status Cards --- */
+        .dashboard-title { font-size: 2.5rem; margin-bottom: 1.5rem; font-weight: 700; }
+        .dashboard-title span { color: var(--accent); }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .status-card {
+            background: #fafbfc;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 25px;
+        }
+
+        .card-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .property-label {
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: var(--text-dim);
+            letter-spacing: 1px;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge-ready { border: 1px solid var(--success); color: var(--success); }
+        .badge-ok { background: var(--primary); color: white; padding: 4px 15px; border-radius: 5px; }
+
+        .dot { width: 7px; height: 7px; background: var(--success); border-radius: 50%; display: inline-block; }
+
+        .main-status-text {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.6rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .sub-status-details {
+            color: var(--text-dim);
+            font-size: 0.95rem;
+        }
+
+        /* --- Shared Components --- */
+        h2 { border-bottom: 2px solid var(--accent); padding-bottom: 10px; margin-top: 0; }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            margin: 1rem 0;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            text-align: left;
+            padding: 12px;
+            border-bottom: 2px solid var(--accent);
+            position: sticky;
+            top: 0;
+        }
+
+        td { padding: 12px; border-bottom: 1px solid #eee; }
+
+        .row-num { width: 30px; text-align: center; background: #f0f0f0; font-weight: bold; }
+        .path-code { background: #f0f0f0; padding: 2px 6px; border-radius: 4px; font-family: monospace; color: #d35400; }
+
+        /* --- Form Elements --- */
+        select, input, textarea { 
+            width: 100%; 
+            padding: 10px; 
+            margin-bottom: 10px; 
+            border: 1px solid #ccc; 
+            border-radius: 4px; 
+            box-sizing: border-box; 
+            font-family: inherit;
+        }
+
+        .btn-blue {
+            background: #fff; border: 1px solid var(--accent); color: var(--accent);
+            padding: 8px 20px; cursor: pointer; font-weight: bold; transition: 0.3s; border-radius: 4px;
+        }
+        .btn-blue:hover { background: var(--accent); color: white; }
+
+        .save-btn {
+            background-color: var(--primary);
+            color: white; border: none; padding: 12px 30px;
+            font-weight: bold; border-radius: 4px; cursor: pointer; transition: background 0.3s;
+        }
+        .save-btn:hover { background-color: var(--accent); }
+
+        .status-btn {
+            padding: 6px 12px; border: none; border-radius: 4px; cursor: pointer;
+            font-weight: bold; color: white; background-color: var(--pending);
+            min-width: 90px;
+        }
+        .status-btn.approved { background-color: var(--success); }
+
+        /* --- Section 1 Specific --- */
+        .log-viewer-container { display: flex; gap: 20px; border: 1px solid var(--border-color); padding: 15px; }
+        .filter-panel { width: 280px; flex-shrink: 0; border-right: 1px solid #ddd; padding-right: 20px; }
+        .scroll-container { height: 350px; overflow-y: auto; border: 1px solid var(--border-color); background: white; }
+
+        @media (max-width: 768px) {
+            .log-viewer-container { flex-direction: column; }
+            .filter-panel { width: 100%; border-right: none; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo" onclick="showSection('welcome')">
+        <strong>DG</strong> Audit Trial System
+    </div>
+    <nav>
+        <ul>
+            <li onclick="showSection('log-system')">Log System</li>
+            <li onclick="showSection('analysis-report')">Analysis Report</li>
+            <li onclick="showSection('instrument-params')">Instrument Parameters</li>
+        </ul>
+    </nav>
+</header>
+
+<main>
+    <!-- Welcome/Home Dashboard -->
+    <div id="welcome" class="content-section active">
+        <div class="dashboard-title">System <span>Status</span></div>
+        <div class="status-grid">
+            <div class="status-card">
+                <div class="card-header-row">
+                    <div class="property-label">INSTRUMENT STATUS</div>
+                    <div class="status-badge badge-ready"><span class="dot"></span> READY</div>
+                </div>
+                <div class="main-status-text">All Systems Normal</div>
+                <div class="sub-status-details">Calibration verified · Last self-check 00:02:14 ago</div>
+            </div>
+            <div class="status-card">
+                <div class="card-header-row">
+                    <div class="property-label">SERVICE HISTORY PARAMETER</div>
+                    <div class="status-badge badge-ok">OK</div>
+                </div>
+                <div class="main-status-text">Last Service · 12 Apr 2026</div>
+                <div class="sub-status-details">Next due in 47 days · 3 records on file</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 1: Log System -->
+    <div id="log-system" class="content-section">
+        <h2 style="border:none">Log Viewer</h2>
+        <div class="log-viewer-container">
+            <div class="filter-panel">
+                <label>User</label>
+                <select><option>Administration</option></select>
+                <div style="border: 1px solid #ddd; padding: 10px; margin: 10px 0; border-radius: 4px;">
+                    <label style="font-size: 0.8rem;">Start Date</label><input type="date" value="2020-01-03">
+                    <label style="font-size: 0.8rem;">End Date</label><input type="date" value="2026-05-03">
+                </div>
+                <button class="btn-blue" style="width:100%">Get Data</button>
+            </div>
+            <div style="flex-grow: 1;">
+                <div class="scroll-container">
+                    <table>
+                        <thead><tr><th>#</th><th>Date</th><th>User</th><th>Action</th></tr></thead>
+                        <tbody>
+                            <tr><td class="row-num">1</td><td>Mon, 20 May, 2024, 16:29:37</td><td>Administration</td><td>Logged In</td></tr>
+                            <tr><td class="row-num">4</td><td>Mon, 20 May, 2024, 16:31:55</td><td>Administration</td><td>Enabled ATF</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <button class="btn-blue" style="margin-top:10px">Export to PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 2: Analysis Report -->
+    <div id="analysis-report" class="content-section">
+        <h2>Analysis Report</h2>
+        <p>Review and approve recorded instrument data files.</p>
+        <table>
+            <thead><tr><th>Date and Time</th><th>User</th><th>Path File</th><th>Approval</th></tr></thead>
+            <tbody>
+                <tr>
+                    <td>2026-05-03 09:15:22</td><td>QC_Luluk</td>
+                    <td><span class="path-code">/data/reports/RPT_001.pdf</span></td>
+                    <td><button class="status-btn" onclick="toggleApproval(this)">False</button></td>
+                </tr>
+                <tr>
+                    <td>2026-05-03 09:15:22</td><td>QC_Reza</td>
+                    <td><span class="path-code">/data/reports/RPT_002.pdf</span></td>
+                    <td><button class="status-btn" onclick="toggleApproval(this)">False</button></td>
+                </tr>
+                <tr>
+                    <td>2026-05-03 09:15:22</td><td>QC_Reza</td>
+                    <td><span class="path-code">/data/reports/RPT_003.pdf</span></td>
+                    <td><button class="status-btn" onclick="toggleApproval(this)">False</button></td>
+                </tr>
+                <tr>
+                    <td>2026-05-03 09:15:22</td><td>QC_Anita</td>
+                    <td><span class="path-code">/data/reports/RPT_004.pdf</span></td>
+                    <td><button class="status-btn" onclick="toggleApproval(this)">False</button></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Section 3: Instrument Parameters (New Content) -->
+    <div id="instrument-params" class="content-section">
+        <h2>Instrument Configuration</h2>
+        <p>Set maintenance, validity, and activity categories for the hardware unit.</p>
+        
+        <div style="background: #fdfdfd; border: 1px solid var(--border-color); padding: 25px; border-radius: 8px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 20px;">
+                
+                <div class="config-item">
+                    <label style="display: block; font-weight: 600; margin-bottom: 8px;">Date and Time</label>
+                    <input type="date" id="configDate" value="2026-05-03">
+                </div>
+
+                <div class="config-item">
+                    <label style="display: block; font-weight: 600; margin-bottom: 8px;">Interval Select (Validity)</label>
+                    <select id="validityInterval">
+                        <option value="6">6 Months Validity</option>
+                        <option value="12">12 Months Validity</option>
+                    </select>
+                </div>
+
+                <div class="config-item">
+                    <label style="display: block; font-weight: 600; margin-bottom: 8px;">Activity</label>
+                    <select id="activityCategory">
+                        <option value="service">Service</option>
+                        <option value="pm1">PM1 (Preventive Maintenance 1)</option>
+                        <option value="pm2">PM2 (Preventive Maintenance 2)</option>
+                        <option value="calibration">Calibration</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="config-item" style="margin-bottom: 20px;">
+                <label style="display: block; font-weight: 600; margin-bottom: 8px;">Comments</label>
+                <textarea id="configComments" placeholder="Enter maintenance notes, spare part details, or technician observations..." style="height: 100px; resize: vertical;"></textarea>
+            </div>
+
+            <div style="text-align: right; border-top: 1px solid #eee; padding-top: 20px;">
+                <button class="save-btn" onclick="saveConfiguration()">Configure</button>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    // Navigation Logic
+    function showSection(sectionId) {
+        document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+        const active = document.getElementById(sectionId);
+        if (active) active.classList.add('active');
+    }
+
+    // Toggle Approval Status (Section 2)
+    function toggleApproval(btn) {
+        const isApproved = btn.classList.toggle('approved');
+        btn.innerText = isApproved ? "True" : "False";
+    }
+
+    // Save Logic (Section 3)
+    function saveConfiguration() {
+        const date = document.getElementById('configDate').value;
+        const interval = document.getElementById('validityInterval').value;
+        const activity = document.getElementById('activityCategory').value;
+        const comments = document.getElementById('configComments').value;
+
+        if (!date) {
+            alert("Please select a valid configuration date.");
+            return;
+        }
+
+        console.log("Configuration Processed:", { date, interval, activity, comments });
+        alert(`Configuration for ${activity.toUpperCase()} saved successfully!`);
+    }
+</script>
+
+</body>
+</html>
